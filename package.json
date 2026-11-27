@@ -1,0 +1,25 @@
+{
+  "name": "drawi",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @drawi/web",
+    "dev:ipad": "DRAWI_HTTPS=1 npm run dev -w @drawi/web",
+    "build": "npm run build -w @drawi/web",
+    "preview": "npm run preview -w @drawi/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "deploy": "./scripts/deploy.sh"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "supabase": "^3.4.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

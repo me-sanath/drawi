@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 12 440 144" fill="none">
+	<title>drawi</title>
+	<g stroke-linecap="round" stroke-width="46">
+		<path d="M30 122 L262 115" stroke="#A9ECF0"/>
+		<path d="M176 94 L412 86" stroke="#FFE27A" style="mix-blend-mode:multiply"/>
+	</g>
+	<g transform="translate(18 0) skewX(-7)" stroke="#1D1D1B" stroke-width="17" stroke-linecap="round" stroke-linejoin="round">
+		<path d="M96 90 C90 77 79 71 65 71 C43 71 29 88 29 107 C29 126 43 140 62 140 C78 140 91 130 96 116"/>
+		<path d="M97 28 L97 127 Q97 141 109 141"/>
+		<path d="M133 73 L133 140 M133 105 C135 85 149 73 170 75"/>
+		<path d="M254 90 C248 77 237 71 223 71 C201 71 187 88 187 107 C187 126 201 140 220 140 C236 140 249 130 254 116"/>
+		<path d="M255 73 L255 127 Q255 141 267 141"/>
+		<path d="M289 74 L308 139 L329 92 L350 139 L369 74"/>
+		<path d="M401 76 L401 140"/>
+		<circle cx="401" cy="41" r="11.5" fill="#1D1D1B" stroke="none"/>
+	</g>
+</svg>

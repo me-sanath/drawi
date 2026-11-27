@@ -1,0 +1,546 @@
+html,
+body,
+#root {
+	margin: 0;
+	height: 100%;
+	overflow: hidden;
+	overscroll-behavior: none;
+}
+
+body {
+	font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+	/* Stop iPadOS from showing the magnifier, callouts and text selection while drawing. */
+	-webkit-touch-callout: none;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+	/* tldraw's light canvas colour, so nothing else shows at the screen edges. */
+	background: #f9fafb;
+}
+
+/* The canvas runs edge to edge, under the status bar and home indicator;
+   only tldraw's UI is kept inside the safe area. */
+.drawi-app {
+	position: fixed;
+	inset: 0;
+}
+
+/* Home Screen apps with a translucent status bar size the viewport as the
+   screen minus the status bar, leaving a dead band at the bottom; only the
+   large viewport unit reports the real screen height. (iOS reports a
+   standalone manifest as display-mode: fullscreen.) */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+	html,
+	body,
+	#root {
+		height: 100lvh;
+	}
+
+	.drawi-app {
+		bottom: auto;
+		height: 100lvh;
+	}
+}
+
+.drawi-app .tlui-layout {
+	/* tldraw adds this to its toolbar; the padding below already covers it. */
+	--tl-sab: 0px;
+	box-sizing: border-box;
+	padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+		env(safe-area-inset-left);
+}
+
+/* tldraw draws the zoom panel as a tab joined to the screen's bottom-left
+   corner, clear of the home indicator in the middle, so it skips the bottom
+   safe area. `bottom: 0` is the layout's padding edge, i.e. the screen. */
+.drawi-app .tlui-navigation-panel {
+	bottom: 0;
+}
+
+/* Sit the toolbar on the home indicator area rather than above it. */
+.drawi-app .tlui-main-toolbar--horizontal {
+	padding-bottom: max(0px, var(--tl-space-3) - env(safe-area-inset-bottom));
+}
+
+.drawi-app .tl-container {
+	/* tldraw's UI uses these; point them at the drawi theme fonts it preloads. */
+	--tl-font-draw: 'Patrick Hand', cursive;
+	--tl-font-sans: 'Plus Jakarta Sans', sans-serif;
+	--tl-font-mono: 'JetBrains Mono', monospace;
+}
+
+.drawi-app .tl-canvas {
+	touch-action: none;
+}
+
+/* Board top bar (rendered in tldraw's TopPanel slot) */
+
+.drawi-topbar {
+	pointer-events: all;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	margin-top: 8px;
+	padding: 4px;
+	border-radius: 12px;
+	background: var(--tl-color-panel);
+	box-shadow: var(--tl-shadow-2);
+	color: var(--tl-color-text-1);
+	font-size: 13px;
+}
+
+.drawi-topbar-back {
+	display: grid;
+	place-items: center;
+	width: 36px;
+	height: 36px;
+	border: 0;
+	border-radius: 8px;
+	background: none;
+	color: inherit;
+	cursor: pointer;
+}
+
+.drawi-topbar-back:hover {
+	background: var(--tl-color-muted-2);
+}
+
+.drawi-topbar-title {
+	width: 18ch;
+	min-width: 0;
+	height: 36px;
+	padding: 0 8px;
+	border: 1px solid transparent;
+	border-radius: 8px;
+	background: none;
+	color: inherit;
+	font: inherit;
+	font-weight: 500;
+	text-overflow: ellipsis;
+	user-select: text;
+	-webkit-user-select: text;
+}
+
+.drawi-topbar-title:focus {
+	border-color: var(--tl-color-muted-2);
+	outline: none;
+}
+
+@media (hover: hover) {
+	.drawi-topbar-title:hover {
+		border-color: var(--tl-color-muted-2);
+	}
+}
+
+.drawi-topbar-note {
+	padding: 0 6px;
+	color: var(--tl-color-text-3);
+}
+
+.drawi-sync-dot {
+	flex: none;
+	width: 8px;
+	height: 8px;
+	/* Sits in a slot as wide as the back button so the title is framed evenly. */
+	margin: 0 14px;
+	border-radius: 50%;
+	background: #9ca3af;
+	transition: background-color 200ms ease;
+}
+
+.drawi-sync-synced {
+	background: #22c55e;
+}
+
+.drawi-sync-syncing,
+.drawi-sync-connecting {
+	background: #f59e0b;
+}
+
+.drawi-sync-error {
+	background: #ef4444;
+}
+
+/* Sign-in and board list screens */
+
+.drawi-screen {
+	position: fixed;
+	inset: 0;
+	overflow-y: auto;
+	padding: calc(env(safe-area-inset-top) + 24px) calc(env(safe-area-inset-right) + 24px)
+		calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 24px);
+	background: #f8f7f4;
+	color: #1d1d1b;
+	font-size: 15px;
+	-webkit-user-select: text;
+	user-select: text;
+}
+
+.drawi-wordmark {
+	margin: 0;
+	line-height: 0;
+}
+
+.drawi-wordmark img {
+	width: auto;
+	height: 52px;
+}
+
+.drawi-signin .drawi-wordmark img {
+	height: 64px;
+}
+
+.drawi-muted {
+	margin: 0;
+	color: #6b6a65;
+	font-size: 14px;
+}
+
+.drawi-error {
+	margin: 0;
+	color: #b42318;
+	font-size: 14px;
+}
+
+.drawi-button {
+	min-height: 44px;
+	padding: 0 18px;
+	border: 1px solid #d9d7d0;
+	border-radius: 10px;
+	background: #fff;
+	color: inherit;
+	font: inherit;
+	font-weight: 500;
+	cursor: pointer;
+	transition: transform 120ms ease, background-color 120ms ease;
+}
+
+.drawi-button:active:not(:disabled) {
+	transform: scale(0.98);
+}
+
+.drawi-button:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
+.drawi-button-primary {
+	border-color: #1d1d1b;
+	background: #1d1d1b;
+	color: #fff;
+}
+
+.drawi-link {
+	padding: 6px;
+	border: 0;
+	background: none;
+	color: #4b4a45;
+	font: inherit;
+	font-size: 14px;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	cursor: pointer;
+}
+
+.drawi-input {
+	min-height: 44px;
+	padding: 0 14px;
+	border: 1px solid #d9d7d0;
+	border-radius: 10px;
+	background: #fff;
+	color: inherit;
+	font: inherit;
+}
+
+.drawi-input:focus {
+	border-color: #1d1d1b;
+	outline: none;
+}
+
+.drawi-code-input {
+	font-family: 'JetBrains Mono', monospace;
+	font-size: 20px;
+	letter-spacing: 0.3em;
+	text-align: center;
+}
+
+.drawi-signin {
+	display: grid;
+	place-items: center;
+}
+
+.drawi-signin-card {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	width: min(360px, 100%);
+}
+
+.drawi-form {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.drawi-divider {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	color: #9a988f;
+	font-size: 13px;
+}
+
+.drawi-divider::before,
+.drawi-divider::after {
+	content: '';
+	flex: 1;
+	border-top: 1px solid #e3e1da;
+}
+
+.drawi-boards {
+	max-width: 1080px;
+	margin: 0 auto;
+}
+
+.drawi-boards-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	margin-bottom: 28px;
+}
+
+.drawi-boards-actions {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.drawi-badge {
+	padding: 4px 10px;
+	border-radius: 999px;
+	background: #ecebe6;
+	color: #4b4a45;
+	font-size: 13px;
+}
+
+.drawi-empty {
+	margin-top: 64px;
+	text-align: center;
+}
+
+.drawi-board-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: 14px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.drawi-board-card {
+	position: relative;
+	border: 1px solid #e3e1da;
+	border-radius: 14px;
+	background: #fff;
+	transition: border-color 120ms ease;
+}
+
+.drawi-board-card:hover {
+	border-color: #b9b7af;
+}
+
+.drawi-board-card a {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-height: 96px;
+	padding: 16px;
+	color: inherit;
+	text-decoration: none;
+}
+
+.drawi-board-title {
+	overflow: hidden;
+	font-weight: 600;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.drawi-board-delete {
+	position: absolute;
+	right: 8px;
+	bottom: 8px;
+	font-size: 13px;
+}
+
+.drawi-icon-lasso {
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.5 16.2C4.8 15.1 3 12.9 3 10.4 3 6.6 7 3.5 12 3.5s9 3.1 9 6.9-4 6.9-9 6.9c-1.1 0-2.2-.2-3.2-.5'/%3E%3Ccircle cx='7.6' cy='17.6' r='1.6'/%3E%3Cpath d='M7.2 19.2c.3 1.1 0 2.1-.9 3'/%3E%3C/svg%3E")
+		center / 100% no-repeat;
+}
+
+.drawi-lasso {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+	pointer-events: none;
+}
+
+.drawi-lasso path {
+	fill: color-mix(in srgb, var(--tl-color-selected) 6%, transparent);
+	stroke: var(--tl-color-selected);
+	stroke-width: 1.5;
+	stroke-dasharray: 5 4;
+	stroke-linejoin: round;
+}
+
+/* Takes the place of tldraw's toolbar in the bottom bar, at the same width. */
+.drawi-toolbar {
+	position: relative;
+	display: flex;
+	flex-grow: 2;
+	justify-content: center;
+	min-width: 0;
+	pointer-events: none;
+}
+
+.drawi-toolbar__grip {
+	position: absolute;
+	display: grid;
+	place-items: center;
+	height: 48px;
+	border-radius: var(--tl-radius-4);
+	background: var(--tl-color-panel);
+	box-shadow: var(--tl-shadow-2);
+	color: var(--tl-color-text-3);
+	pointer-events: all;
+	touch-action: none;
+	cursor: grab;
+}
+
+.drawi-toolbar__grip:active {
+	cursor: grabbing;
+}
+
+.drawi-toolbar__grip svg {
+	fill: currentColor;
+}
+
+.drawi-selection-actions {
+	position: absolute;
+	top: 0;
+	left: 0;
+	display: flex;
+	align-items: center;
+	padding: 2px 4px;
+	border-radius: 999px;
+	background: var(--tl-color-panel);
+	box-shadow: var(--tl-shadow-2);
+	pointer-events: all;
+	touch-action: none;
+	z-index: var(--tl-layer-panels);
+}
+
+.drawi-selection-actions__divider {
+	width: 1px;
+	height: 20px;
+	background: var(--tl-color-divider);
+}
+
+/* Colour dial: a ring centred on the right edge, so only its left half shows. */
+
+.drawi-dial {
+	position: absolute;
+	right: env(safe-area-inset-right);
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	pointer-events: none;
+	z-index: var(--tl-layer-panels);
+	touch-action: none;
+}
+
+.drawi-dial__ring {
+	display: block;
+	overflow: visible;
+	filter: drop-shadow(-2px 1px 6px rgba(0, 0, 0, 0.12));
+}
+
+.drawi-dial__backdrop {
+	fill: var(--tl-color-panel);
+	pointer-events: all;
+}
+
+.drawi-dial__segments {
+	pointer-events: all;
+	cursor: grab;
+}
+
+.drawi-dial__segments:active {
+	cursor: grabbing;
+}
+
+.drawi-dial__segment {
+	stroke: var(--tl-color-panel);
+	stroke-width: 1.5;
+	transition: d 140ms ease;
+}
+
+.drawi-dial__segment.is-selected {
+	stroke-width: 2.5;
+}
+
+.drawi-dial__hub {
+	stroke: var(--tl-color-panel);
+	stroke-width: 4;
+	pointer-events: none;
+}
+
+.drawi-dial__grip {
+	position: absolute;
+	top: -42px;
+	right: 0;
+	display: grid;
+	place-items: center;
+	width: 24px;
+	height: 34px;
+	border-radius: 10px 0 0 10px;
+	background: var(--tl-color-panel);
+	box-shadow: var(--tl-shadow-2);
+	color: var(--tl-color-text-3);
+	pointer-events: all;
+	cursor: ns-resize;
+	touch-action: none;
+}
+
+.drawi-dial__grip svg {
+	fill: currentColor;
+}
+
+.drawi-ink-debug {
+	position: absolute;
+	top: calc(env(safe-area-inset-top) + 64px);
+	left: 50%;
+	transform: translateX(-50%);
+	padding: 8px 12px;
+	border-radius: 8px;
+	background: rgba(29, 29, 27, 0.85);
+	color: #fff;
+	font: 12px/1.5 'JetBrains Mono', monospace;
+	pointer-events: none;
+	white-space: nowrap;
+}
+
+.drawi-live-ink {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}

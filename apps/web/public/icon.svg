@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" fill="none">
+	<title>drawi</title>
+	<rect width="1024" height="1024" rx="228" fill="#FBFAF7"/>
+	<g stroke-linecap="round" stroke-width="220">
+		<path d="M190 700 L700 684" stroke="#A9ECF0"/>
+		<path d="M340 548 L846 528" stroke="#FFE27A" style="mix-blend-mode:multiply"/>
+	</g>
+	<g transform="translate(254 138) scale(4.4) skewX(-7)" stroke="#1D1D1B" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+		<path d="M96 90 C90 77 79 71 65 71 C43 71 29 88 29 107 C29 126 43 140 62 140 C78 140 91 130 96 116"/>
+		<path d="M97 28 L97 127 Q97 141 109 141"/>
+	</g>
+</svg>
